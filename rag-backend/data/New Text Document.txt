@@ -1,0 +1,7 @@
+Hi, I'm Vani, a final-year BCA student from Vidya University. 
+I've always been a very curious person — I like learning and building new things, that's why i get  into development in the first place.
+Over the past year I've been working with Next.js and FastAPI, and one project I build recently was  a RAG-based AI system — basically connecting document retrieval with an LLM to give smarter, context-aware responses.
+
+I'd say I'm pretty adaptable — I pick up new tools as I go
+I also think I work well with people — I communicate openly and I genuinely enjoy collaborating. I feel like the best solutions usually come out of good conversations.
+Right now I'm at a point where I want to take everything I've been learning and apply it somewhere real — work with a good team, contribute meaningfully, and keep growing.
