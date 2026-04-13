@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from app.services.rag_service import get_answer
+from app.services.rag_service import get_cached_response
 
 router = APIRouter()
 

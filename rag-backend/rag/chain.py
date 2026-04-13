@@ -14,7 +14,7 @@ def build_chain(vectorstore, all_docs):
     llm = Ollama(model="phi")
 
     # Memory
-    memory = get_memory()
+    memory = None
 
     #Prompt Template
     prompt_template = get_prompt()
