@@ -1,4 +1,5 @@
-from langchain_community.llms import Ollama
+from app.config import GROQ_API_KEY
+from langchain_groq import ChatGroq
 from rag.retriever import HybridRetriever
 from rag.reranker import Reranker
 from rag.prompt import get_prompt
@@ -11,7 +12,11 @@ def build_chain(vectorstore, all_docs):
     # Initialize components
     retriever = HybridRetriever(vectorstore, all_docs)
     reranker = Reranker()
-    llm = Ollama(model="phi")
+    llm = ChatGroq(
+    model="llama-3.3-70b-versatile",
+    temperature=0,
+    groq_api_key=GROQ_API_KEY
+    )
 
     # Memory
     memory = None
