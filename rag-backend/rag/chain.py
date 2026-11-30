@@ -1,62 +1,46 @@
-from app.config import GROQ_API_KEY
+from functools import lru_cache
+
 from langchain_groq import ChatGroq
-from rag.retriever import HybridRetriever
-from rag.reranker import Reranker
+
+from app.config import GROQ_API_KEY
 from rag.prompt import get_prompt
-from rag.memory import get_memory
-from rag.evaluation import evaluate_rag
+from rag.reranker import get_reranker
+from rag.retriever import HybridRetriever
 
 
-def build_chain(vectorstore, all_docs):
-
-    # Initialize components
-    retriever = HybridRetriever(vectorstore, all_docs)
-    reranker = Reranker()
-    llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
-    temperature=0,
-    groq_api_key=GROQ_API_KEY
+@lru_cache(maxsize=1)
+def get_llm():
+    return ChatGroq(
+        model="llama-3.3-70b-versatile",
+        temperature=0,
+        groq_api_key=GROQ_API_KEY,
     )
 
-    # Memory
-    memory = None
 
-    #Prompt Template
-    prompt_template = get_prompt()
+class RagChain:
+    def __init__(self, vectorstore, all_docs):
+        self.retriever = HybridRetriever(vectorstore, all_docs)
+        self.reranker = get_reranker()
+        self.llm = get_llm()
+        self.prompt_template = get_prompt()
 
-    def ask(query: str):
+    def _build_prompt(self, query: str) -> str:
+        docs = self.retriever.hybrid_search(query)
+        docs = self.reranker.rerank(query, docs)
+        context = "\n\n".join(doc.page_content for doc in docs)
+        return self.prompt_template.format(context=context, question=query)
 
-        # Step 1: Hybrid Retrieval
-        docs = retriever.hybrid_search(query)
+    def ask(self, query: str) -> str:
+        prompt = self._build_prompt(query)
+        response = self.llm.invoke(prompt)
+        return response.content
 
-        # Step 2: Reranking
-        docs = reranker.rerank(query, docs)
+    def stream(self, query: str):
+        prompt = self._build_prompt(query)
+        for chunk in self.llm.stream(prompt):
+            if chunk.content:
+                yield chunk.content
 
-        #  Step 3: Build Context
-        context = "\n\n".join([doc.page_content for doc in docs])
 
-        #  Step 4: Get Chat History from Memory
-        chat_history = memory.load_memory_variables({}).get("chat_history", "")
-
-        #  Step 5: Format Prompt using PromptTemplate
-        final_prompt = prompt_template.format(
-            context=context,
-            question=query,
-            chat_history=chat_history
-        )
-
-        print("Calling LLM...")
-
-        #  Step 6: Call LLM
-        answer = llm.invoke(final_prompt)
-        eval_result = evaluate_rag(query, answer, context)
-
-        #  Step 7: Save to Memory
-        memory.save_context(
-            {"input": query},
-            {"output": answer}
-        )
-
-        return answer
-
-    return ask
+def build_chain(vectorstore, all_docs) -> RagChain:
+    return RagChain(vectorstore, all_docs)

@@ -1,5 +1,5 @@
-
 from langchain_core.prompts import PromptTemplate
+
 
 def get_prompt():
 
@@ -14,9 +14,6 @@ Rules:
 Context:
 {context}
 
-Chat History:
-{chat_history}
-
 Question:
 {question}
 
@@ -24,6 +21,6 @@ Answer:
 """
 
     return PromptTemplate(
-        input_variables=["context", "question", "chat_history"],
+        input_variables=["context", "question"],
         template=template
     )

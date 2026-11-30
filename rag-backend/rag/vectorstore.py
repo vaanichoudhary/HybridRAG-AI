@@ -1,11 +1,12 @@
-from langchain_community.vectorstores import Chroma
+from langchain_postgres import PGVector
 
-CHROMA_DIR = "data/chroma"
+from app.config import DATABASE_URL
 
-def create_vectorstore(docs, embeddings):
-    vectorstore = Chroma.from_documents(
-        docs,
-        embeddings,
-        persist_directory=CHROMA_DIR
+
+def get_vectorstore(embeddings, collection_name: str) -> PGVector:
+    return PGVector(
+        embeddings=embeddings,
+        collection_name=collection_name,
+        connection=DATABASE_URL,
+        use_jsonb=True,
     )
-    return vectorstore
