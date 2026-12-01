@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: askmynotes-backend
+    env: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "1440"
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "10"
